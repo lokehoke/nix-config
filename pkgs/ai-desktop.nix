@@ -1,6 +1,21 @@
 { pkgs }:
 let
   sources = builtins.fromJSON (builtins.readFile ../inventory/ai-desktop-sources.json);
+  externalOpen = pkgs.writeShellScriptBin "xdg-open" ''
+    case "$1" in
+      http://*|https://*)
+        exec ${pkgs.systemd}/bin/systemd-run --user --collect --quiet --property=ExitType=cgroup \
+          -- /usr/bin/xdg-open "$1"
+        ;;
+      *)
+        exec ${pkgs.xdg-utils}/bin/xdg-open "$@"
+        ;;
+    esac
+  '';
+  externalSettings = pkgs.writeShellScriptBin "xdg-settings" ''
+    exec ${pkgs.systemd}/bin/systemd-run --user --wait --pipe --quiet \
+      -- /usr/bin/xdg-settings "$@"
+  '';
   mkDesktop =
     name: command: desktopFile:
     let
@@ -71,6 +86,9 @@ let
         p.libxrandr
         p.libxtst
       ];
+      profile = pkgs.lib.optionalString (name == "chatgpt") ''
+        export PATH="${externalOpen}/bin:${externalSettings}/bin:$PATH"
+      '';
       runScript = "/usr/bin/${command}";
       extraInstallCommands = ''
         mkdir -p "$out/share/applications"
