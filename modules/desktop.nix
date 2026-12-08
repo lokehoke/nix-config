@@ -67,11 +67,22 @@ in
     };
 
     dconf.settings = {
+      "org/gnome/shell/extensions/dash-to-dock".show-trash = false;
+      "org/gnome/shell/extensions/ding" = {
+        show-home = false;
+        show-trash = false;
+        show-volumes = false;
+        show-network-volumes = false;
+      };
       "org/gnome/desktop/input-sources".xkb-options = [
         "ctrl:nocaps"
         "grp:alt_shift_toggle"
       ];
       "org/gnome/shell/keybindings".show-screenshot-ui = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
+      "org/gnome/settings-daemon/plugins/media-keys".screensaver = [
+        "<Super>l"
+        "<Control><Alt>l"
+      ];
       "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings = [
         "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/flameshot/"
       ];

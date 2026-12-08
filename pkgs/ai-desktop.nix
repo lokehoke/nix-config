@@ -4,15 +4,17 @@ let
   externalOpen = pkgs.writeShellScriptBin "xdg-open" ''
     case "$1" in
       http://*|https://*)
-        exec ${pkgs.glib}/bin/gdbus call --session \
-          --dest org.freedesktop.portal.Desktop \
-          --object-path /org/freedesktop/portal/desktop \
-          --method org.freedesktop.portal.OpenURI.OpenURI "" "$1" "{}"
+        exec ${pkgs.systemd}/bin/systemd-run --user --collect --quiet --property=ExitType=cgroup \
+          -- /usr/bin/xdg-open "$1"
         ;;
       *)
         exec ${pkgs.xdg-utils}/bin/xdg-open "$@"
         ;;
     esac
+  '';
+  externalSettings = pkgs.writeShellScriptBin "xdg-settings" ''
+    exec ${pkgs.systemd}/bin/systemd-run --user --wait --pipe --quiet \
+      -- /usr/bin/xdg-settings "$@"
   '';
   mkDesktop =
     name: command: desktopFile:
@@ -85,7 +87,7 @@ let
         p.libxtst
       ];
       profile = pkgs.lib.optionalString (name == "chatgpt") ''
-        export PATH="${externalOpen}/bin:$PATH"
+        export PATH="${externalOpen}/bin:${externalSettings}/bin:$PATH"
       '';
       runScript = "/usr/bin/${command}";
       extraInstallCommands = ''
